@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+  <defs>
+    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset=".45" stop-color="#a3e635"/><stop offset="1" stop-color="#34d399"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="100%" r="70%"><stop offset="0" stop-color="#a3e635" stop-opacity=".55"/><stop offset="1" stop-color="#06140f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06140f"/><stop offset="1" stop-color="#14532d"/></linearGradient>
+  </defs>
+  <rect width="1200" height="420" rx="28" fill="url(#sky)"/>
+  <rect width="1200" height="420" rx="28" fill="url(#glow)"/>
+  <circle cx="600" cy="420" r="150" fill="url(#sun)">
+    <animate attributeName="cy" values="470;400;470" dur="8s" repeatCount="indefinite"/>
+  </circle>
+  <g stroke="#ffffff" stroke-opacity=".07">
+    <line x1="0" y1="340" x2="1200" y2="340"/><line x1="0" y1="370" x2="1200" y2="370"/><line x1="0" y1="395" x2="1200" y2="395"/>
+  </g>
+  <text x="600" y="190" text-anchor="middle" font-family="Space Grotesk,Inter,Arial,sans-serif" font-size="128" font-weight="700" fill="#f6f3ff">ri<tspan fill="url(#sun)">se</tspan></text>
+  <text x="600" y="245" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="26" fill="#cfc8f0">your study management buddy — one mission · one streak · one goal</text>
+</svg>

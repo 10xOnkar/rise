@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06140f">
+<title>rise — rise every day</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;800&display=swap">
+<style>
+  :root { color-scheme: dark;
+    --bg:#000000; --card:#0d0d10; --card2:#141418; --border:#242430;
+    --tx:#f1f1f5; --mut:#9a9aa8; --mut2:#5f5f6d;
+    --pink:#ff9ec4; --blue:#7cc4ff; --green:#86e88f; --yellow:#ffe066; --red:#ff9ec4;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(900px 420px at 84% -10%, rgba(255,158,196,.10), transparent 60%),
+      radial-gradient(760px 420px at 0% 4%, rgba(255,224,102,.07), transparent 58%),
+      radial-gradient(700px 500px at 50% 108%, rgba(134,232,143,.06), transparent 60%),
+      var(--bg);
+    background-attachment:fixed; -webkit-font-smoothing:antialiased;
+    min-height:100vh; padding-bottom:86px}
+  .wrap{max-width:560px; margin:0 auto; padding:18px 16px}
+  header{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px}
+  header h1{margin:0 0 3px; font-size:23px; font-weight:800; letter-spacing:-.015em}
+  header h1 span{color:var(--green)}
+  .sub{color:var(--mut); font-size:13px}
+  .hright{display:flex; align-items:center; gap:10px}
+  .streak-badge{background:linear-gradient(135deg,#ff9ec4,#7cc4ff); color:#141420; border-radius:16px;
+    padding:9px 16px; text-align:center; min-width:74px; box-shadow:0 8px 26px rgba(255,158,196,.32)}
+  .streak-badge .num{font-size:22px; font-weight:800; line-height:1}
+  .streak-badge .lbl{font-size:9px; opacity:.82; margin-top:3px; text-transform:uppercase; letter-spacing:.07em; white-space:nowrap}
+  .streak-badge{cursor:pointer; transition:opacity .2s, box-shadow .2s}
+  .streak-badge.risk{opacity:.78; box-shadow:0 0 0 2px #141420 inset, 0 6px 18px rgba(124,196,255,.22)}
+  .nrow{display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:1px solid rgba(255,255,255,.06)}
+  .nrow:first-child{border-top:none}
+  .ph{display:flex; gap:10px; padding:8px 0; border-top:1px solid rgba(255,255,255,.06); opacity:.55}
+  .ph:first-of-type{border-top:none}
+  .ph.on{opacity:1}
+  .ph.on label{color:var(--green)}
+  .ph.past label{text-decoration:line-through}
+  .ph .nic{font-size:17px; width:22px; text-align:center; flex:none}
+  .ph label{font-size:13.5px; font-weight:700; display:block}
+  .nrow .nic{font-size:18px; line-height:1.2; width:22px; text-align:center; flex:none}
+  .nrow label{font-size:13.5px; font-weight:700; display:block}
+  .nrow.new label::after{content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--green); margin-left:6px; vertical-align:middle}
+  .nrow > .gsub{flex:none; margin-top:1px}
+  .tabbar button{position:relative}
+  .nbadge{position:absolute; top:4px; left:calc(50% + 8px); min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:#ff5c7a; color:#fff; font-size:10.5px; font-weight:800; line-height:17px; font-style:normal}
+  .gear{background:none; border:none; color:var(--mut); font-size:20px; cursor:pointer; padding:4px}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card)); border-radius:16px; padding:18px;
+    margin-bottom:14px; border:1px solid var(--border); border-left:3px solid var(--pink);
+    box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .c-yellow{border-left-color:var(--yellow)} .c-blue{border-left-color:var(--blue)}
+  .c-red{border-left-color:var(--red)} .c-green{border-left-color:var(--green)}
+  .card h2{font-size:12px; margin:0 0 14px; text-transform:uppercase; letter-spacing:.09em; color:var(--mut);
+    display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:700}
+  .pill{display:inline-block; padding:3px 11px; border-radius:999px; font-size:12px; font-weight:700;
+    background:rgba(134,232,143,.14); color:#8ff09a}
+  .row{display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.055); cursor:pointer; user-select:none}
+  .row:last-child{border-bottom:none}
+  .row .cb{width:20px; height:20px; min-width:20px; border-radius:6px; border:2px solid #2b3446;
+    display:flex; align-items:center; justify-content:center; font-size:13px; color:#12131a; font-weight:900}
+  .row.done .cb{background:var(--green); border-color:var(--green)}
+  .row label{flex:1; font-size:14.5px; cursor:pointer}
+  .row.done label{color:var(--mut2); text-decoration:line-through}
+  .duechip{font-size:11px; font-weight:700; color:var(--blue); white-space:nowrap}
+  .duechip.over{color:var(--pink)}
+  input, textarea{background:#10151f; border:1px solid #2b3446; border-radius:9px; padding:11px 12px;
+    font-size:15px; color:var(--tx); font-family:inherit; width:100%}
+  input::placeholder, textarea::placeholder{color:#5c657a}
+  input:focus, textarea:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(124,196,255,.15)}
+  textarea{resize:vertical; min-height:54px}
+  .rupee{position:relative}
+  .rupee b{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--yellow); font-size:16px}
+  .rupee input{padding-left:30px; font-weight:700; font-size:17px}
+  .btn{background:linear-gradient(135deg,#ff9ec4,#7cc4ff); color:#12131a; border:none; border-radius:9px;
+    padding:11px 15px; font-size:13px; cursor:pointer; font-weight:700; box-shadow:0 4px 14px rgba(124,196,255,.28)}
+  .btn:active{filter:brightness(1.08)}
+  .btn.ghost{background:#191922; color:var(--tx); box-shadow:none; border:1px solid var(--border)}
+  .btns{display:flex; gap:8px; margin-top:12px}
+  .btns .btn{flex:1}
+  .addrow{display:flex; gap:8px; margin-top:12px}
+  .addrow input{flex:1}
+  .addrow .btn{flex:0 0 auto}
+  label.f{display:block; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--mut); font-weight:600; margin:12px 0 6px}
+  .seg{display:flex; gap:8px}
+  .seg button{flex:1; background:#10151f; border:1px solid #2b3446; color:var(--mut);
+    border-radius:9px; padding:10px 4px; font-size:13px; font-weight:700; cursor:pointer}
+  .seg button.on{border-color:var(--green); color:var(--green); box-shadow:0 0 0 3px rgba(134,232,143,.12)}
+  /* dashboard */
+  .goal-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; flex-wrap:wrap; gap:6px}
+  .goal-amt{font-size:30px; font-weight:800; color:var(--yellow); letter-spacing:-.01em; text-shadow:0 0 22px rgba(255,224,102,.35)}
+  .goal-target{font-size:13px; color:var(--mut)}
+  .progress-track{background:#20283a; border-radius:999px; height:16px; overflow:hidden; border:1px solid var(--border)}
+  .progress-fill{height:100%; background:linear-gradient(90deg,#ffe066,#ff9ec4); border-radius:999px;
+    transition:width .5s ease; box-shadow:0 0 16px rgba(255,158,196,.55)}
+  .goal-stats{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:14px}
+  .goal-stat{background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:12px; padding:10px 13px}
+  .goal-stat .v{font-size:15px; font-weight:700}
+  .goal-stat .k{font-size:10px; color:var(--mut2); text-transform:uppercase; letter-spacing:.04em; margin-top:3px}
+  .chip{display:inline-block; border-radius:999px; padding:3px 11px; font-size:12px; font-weight:800}
+  .chip.up{background:rgba(134,232,143,.14); color:#8ff09a}
+  .chip.down{background:rgba(255,158,196,.14); color:var(--pink)}
+  canvas{width:100%; height:150px; display:block}
+  .clbl{font-size:11.5px; color:var(--mut); font-weight:600; margin:14px 0 6px}
+  .clbl:first-of-type{margin-top:0}
+  .heatmap{display:grid; grid-template-columns:repeat(15,1fr); gap:5px; margin-top:10px}
+  .hm{aspect-ratio:1; border-radius:4px; background:#1b222f}
+  .hm[data-l="1"]{background:#1f4331} .hm[data-l="2"]{background:#2c7049}
+  .hm[data-l="3"]{background:#3aa163} .hm[data-l="4"]{background:#4fce85}
+  .tgt-edit{display:flex; gap:8px; margin-top:12px}
+  .tgt-edit input{flex:1}
+  .tgt-edit .btn{flex:0 0 auto}
+  /* phone: one column. wide screens (Mac, iPad landscape): two columns; balanceCols() puts each card in
+     whichever column is shorter so neither side ends with a big empty space */
+  #tab-today, #tab-gate, #tab-dash{display:block}
+  .col{min-width:0}
+  @media (min-width:980px){
+    .wrap{max-width:1180px; padding:24px 28px}
+    .cols{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start}
+    .cols > .col > .card{margin-bottom:18px}
+    header{margin-bottom:18px}
+    header h1{font-size:26px}
+    .card{padding:20px 22px}
+    .row label{font-size:15px}
+    .gstrip{font-size:14px}
+    .tabbar .in{max-width:720px}
+    .toast{bottom:96px}
+  }
+  @media (max-width:420px){
+    .wrap{padding:14px 12px}
+    .card{padding:15px 14px}
+    .gbig{font-size:28px}
+    .gline b{min-width:66px}
+  }
+  details summary{cursor:pointer; color:var(--mut); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-top:12px}
+  /* tabs */
+  .tabbar{position:fixed; bottom:0; left:0; right:0; background:rgba(0,0,0,.88);
+    backdrop-filter:blur(10px); border-top:1px solid var(--border); z-index:50}
+  .tabbar .in{max-width:560px; margin:0 auto; display:flex}
+  .tabbar button{flex:1; background:none; border:none; color:var(--mut2); font-size:12px; font-weight:700;
+    padding:11px 0 max(11px, env(safe-area-inset-bottom)); cursor:pointer}
+  .tabbar button.on{color:var(--green)}
+  .tabbar b{display:block; font-size:19px; margin-bottom:2px}
+  .tabbar a{flex:1; text-align:center; text-decoration:none; color:var(--mut2); font-size:12px; font-weight:700;
+    padding:11px 0 max(11px, env(safe-area-inset-bottom))}
+  /* screens */
+  .screen{display:none !important}
+  .screen.active{display:block !important}
+  .screen.active.center{display:flex !important}
+  .center{min-height:70vh; flex-direction:column; justify-content:center; text-align:center; gap:14px}
+  .center > .btn{flex:0 0 auto}
+  .logo{font-size:42px; font-weight:900}
+  .logo span{color:var(--green)}
+  .note{color:var(--mut); font-size:13px; line-height:1.5}
+  .status{text-align:center; color:var(--mut); font-size:12px; min-height:16px; cursor:pointer}
+  .status.err{color:var(--pink)}
+  .foot{text-align:center; margin-top:8px}
+  .foot a{color:var(--mut2); font-size:12px; text-decoration:none}
+  dialog{background:var(--card2); color:var(--tx); border:1px solid var(--border); border-radius:16px;
+    padding:18px; width:min(92vw,440px); max-height:82vh; overflow-y:auto}
+  dialog::backdrop{background:rgba(0,0,0,.72)}
+  .habit-dup input{border-color:var(--pink); box-shadow:0 0 0 2px rgba(255,158,196,.18)}
+  .toast{position:fixed; bottom:86px; left:50%; transform:translateX(-50%); background:#191922;
+    border:1px solid var(--border); color:var(--tx); padding:10px 16px; border-radius:10px; font-size:14px;
+    opacity:0; transition:opacity .25s; pointer-events:none; max-width:90vw; z-index:99}
+  .toast.show{opacity:1}
+  /* Study (GATE) */
+  .gmain{flex:1; min-width:0}
+  .gmain label{display:block}
+  .gsub{font-size:11.5px; color:var(--mut); margin-top:3px; line-height:1.45}
+  .tag{display:inline-block; font-size:9.5px; font-weight:800; padding:1px 7px; border-radius:999px; letter-spacing:.03em; vertical-align:1px; text-decoration:none}
+  .tag.cs{background:rgba(124,196,255,.14); color:var(--blue)}
+  .tag.da{background:rgba(255,158,196,.14); color:var(--pink)}
+  .tag.both{background:rgba(255,224,102,.14); color:var(--yellow)}
+  .bar{flex:1; height:7px; background:#20283a; border-radius:99px; overflow:hidden}
+  .bar i{display:block; height:100%; background:linear-gradient(90deg,#86e88f,#7cc4ff); border-radius:99px}
+  .bar i.y{background:linear-gradient(90deg,#ffe066,#86e88f)} .bar i.p{background:linear-gradient(90deg,#ff9ec4,#7cc4ff)}
+  .ghead{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:12px}
+  .gbig{font-size:32px; font-weight:800; letter-spacing:-.02em; line-height:1}
+  .gbig2{font-size:20px; font-weight:800; text-align:right}
+  .gright{text-align:right}
+  .gline{display:flex; align-items:center; gap:10px; margin-top:8px; font-size:12px}
+  .gline span{width:42px; color:var(--mut); font-weight:700}
+  .gline b{min-width:74px; text-align:right; font-size:12px}
+  .gnext{margin-top:12px; padding:11px 13px; border-radius:11px; background:rgba(134,232,143,.08); border:1px solid rgba(134,232,143,.25);
+    font-size:14px; font-weight:700; cursor:pointer}
+  .gnext span{color:var(--mut); font-weight:600; font-size:12px}
+  .gnext.ok{cursor:default; color:var(--green)}
+  .gbadges{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:10px}
+  .gnote{font-size:12px; color:var(--yellow); margin-bottom:6px}
+  .gstrip{font-size:13px; color:var(--mut); background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:12px;
+    padding:10px 13px; margin-bottom:14px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .gstrip b{color:var(--tx)}
+  details.card > summary{list-style:none; margin:0; display:flex; justify-content:space-between; align-items:center; gap:8px}
+  details.card > summary::-webkit-details-marker{display:none}
+  details.card[open] > summary{margin-bottom:12px}
+  .subj{padding:10px 0 9px; border-bottom:1px solid rgba(255,255,255,.055); cursor:pointer}
+  .subj-top{display:flex; justify-content:space-between; font-size:14px; margin-bottom:7px}
+  .subj-top b{font-size:12px; color:var(--mut)}
+  .trow{padding-left:6px}
+  .sdot{width:9px; height:9px; min-width:9px; border-radius:50%; background:var(--mut2)}
+  .sdot.s1{background:var(--blue)} .sdot.s2{background:var(--yellow)} .sdot.s3{background:#c9a7ff}
+  .sdot.s4{background:var(--green)} .sdot.s5{background:var(--pink)}
+  .gseg button{padding:5px 14px; font-size:11px}
+  .g2{display:grid; grid-template-columns:1fr 1fr; gap:8px} .g3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .g2 > div, .g3 > div{min-width:0} .g2 input, .g3 input{min-width:0}
+  @media (max-width:360px){ .g2{grid-template-columns:1fr} }
+  .dh{font-size:15px; margin:0 0 4px; color:var(--tx)}
+  .seg.sm button{padding:8px 2px; font-size:12px}
+  .crow{display:flex; gap:10px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:13px; align-items:baseline}
+  .crow:last-child{border-bottom:none}
+  .crow .ct{min-width:92px; color:var(--mut); font-variant-numeric:tabular-nums; font-size:12px}
+  .crow .cn{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .crow.study .cn{color:var(--blue); font-weight:600}
+  .crow.done .cn{color:var(--green)}
+  .crow.past{opacity:.5}
+  .crow.now{background:rgba(124,196,255,.06); border-radius:8px; padding-left:6px}
+  .crow.free .cn{color:var(--mut2); font-style:italic}
+  .cchip{display:inline-block; font-size:10px; font-weight:800; padding:1px 7px; border-radius:999px; background:rgba(124,196,255,.12); color:var(--blue); vertical-align:1px}
+  .cchip.ok{background:rgba(134,232,143,.12); color:var(--green)}
+  .cchip.miss{background:rgba(255,158,196,.14); color:var(--pink)}
+
+  /* ===== rise theme ===== */
+  :root{--bg:#06140f; --card:rgba(14,38,28,.72); --card2:rgba(22,54,40,.72); --border:rgba(255,255,255,.09);
+    --tx:#f2fff6; --mut:#9cc7b0; --mut2:#5f8a74;
+    --pink:#4ade80; --blue:#38bdf8; --green:#a3e635; --yellow:#fde047; --red:#fb7185;
+    --sun:linear-gradient(135deg,#fde047 0%,#a3e635 40%,#34d399 100%)}
+  body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(1100px 520px at 50% -18%, rgba(132,204,22,.3), transparent 62%),
+      radial-gradient(800px 500px at 100% 20%, rgba(56,189,248,.14), transparent 60%),
+      radial-gradient(700px 520px at 0% 90%, rgba(52,211,153,.16), transparent 60%),
+      var(--bg); background-attachment:fixed}
+  header h1,.logo,.card h2{font-family:"Space Grotesk",Inter,sans-serif}
+  header h1 span,.logo span{background:var(--sun); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid var(--border);
+    border-left:1px solid var(--border); border-radius:22px; position:relative; overflow:hidden;
+    backdrop-filter:blur(14px) saturate(140%); -webkit-backdrop-filter:blur(14px) saturate(140%);
+    box-shadow:0 1px 0 rgba(255,255,255,.08) inset, 0 18px 44px rgba(5,3,20,.55)}
+  .card::before{content:""; position:absolute; left:0; right:0; top:0; height:3px; background:var(--pink); opacity:.9}
+  .c-yellow::before{background:var(--yellow)} .c-blue::before{background:var(--blue)}
+  .c-red::before{background:var(--red)} .c-green::before{background:var(--sun)}
+  .card h2{letter-spacing:.12em; color:#c9f2d8}
+  .streak-badge{background:var(--sun); color:#06281a; border-radius:20px; box-shadow:0 10px 30px rgba(132,204,22,.38)}
+  .tabbar{background:rgba(5,20,14,.8)!important; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    border-top:1px solid rgba(255,255,255,.08)!important}
+  .btn{background:var(--sun); color:#06281a; border-radius:12px; box-shadow:0 8px 22px rgba(132,204,22,.3)}
+  .btn.ghost{background:rgba(255,255,255,.06); color:var(--tx); box-shadow:none}
+  dialog{background:#0f2a1e!important; border-radius:22px!important}
+  input,select,textarea{border-radius:12px!important}
+  .money{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOCK -->
+  <div class="screen center" id="scr-lock">
+    <div class="logo">ri<span>se</span></div>
+    <div class="note">Enter your PIN</div>
+    <input type="password" id="in-pin" inputmode="numeric" autocomplete="off" placeholder="••••" style="text-align:center; font-size:22px; letter-spacing:8px" onkeydown="if(event.key==='Enter')unlock()">
+    <button class="btn" onclick="unlock()">Unlock</button>
+    <div class="note" id="lock-err" style="color:var(--pink)"></div>
+  </div>
+
+  <!-- SETUP -->
+  <div class="screen center" id="scr-setup">
+    <div class="logo">ri<span>se</span></div>
+    <div class="note">One-time setup. Paste the <b>Google OAuth Client ID</b> from Google Cloud Console.</div>
+    <div style="text-align:left">
+      <label class="f">OAuth Client ID</label>
+      <input type="text" id="in-clientid" placeholder="xxxxx.apps.googleusercontent.com">
+    </div>
+    <button class="btn" onclick="saveClientId()">Save & Continue</button>
+  </div>
+
+  <!-- SIGN IN -->
+  <div class="screen center" id="scr-signin">
+    <div class="logo">ri<span>se</span></div>
+    <div class="note">Your study management buddy — plan, focus, grow.<br>Sign in to load today's plan.</div>
+    <button class="btn" onclick="signIn()">Sign in with Google</button>
+    <div class="note" style="cursor:pointer; color:var(--blue)" onclick="signIn(true)">Use a different Google account</div>
+    <div class="note" style="cursor:pointer" onclick="openSettings()">Settings</div>
+  </div>
+
+  <!-- SHEET SETUP -->
+  <div class="screen center" id="scr-sheet">
+    <div class="logo">ri<span>se</span></div>
+    <div class="note">Connect your data sheet. Create a new one, or paste the Spreadsheet ID / URL if it already exists.</div>
+    <button class="btn" onclick="createSheet()">Create my rise Study Log sheet</button>
+    <div style="text-align:left">
+      <label class="f">Or existing Spreadsheet ID / URL</label>
+      <input type="text" id="in-sheetid" placeholder="1AbC... or https://docs.google.com/...">
+    </div>
+    <button class="btn ghost" onclick="useExistingSheet()">Use this sheet</button>
+  </div>
+
+  <!-- APP -->
+  <div class="screen" id="scr-app">
+    <header>
+      <div><h1>☀️ ri<span>se</span></h1><div class="sub" id="dateline">—</div></div>
+      <div class="hright">
+        <div class="streak-badge" id="sbadge" onclick="openGoal()"><div class="num" id="streak">0</div><div class="lbl" id="slbl">Day streak</div></div>
+        <button class="gear" onclick="openSettings()">⚙︎</button>
+      </div>
+    </header>
+
+    <!-- TODAY TAB -->
+    <div id="tab-today">
+      <div class="gstrip" id="g-strip" style="display:none" onclick="switchTab('gate')"></div>
+      <div class="cols"><div class="col">
+      <div class="card c-green">
+        <h2><span>Daily Discipline Checklist</span> <span class="pill" id="pct">0/0</span> <span class="pill" id="editHabitsBtn" style="cursor:pointer; display:none; background:rgba(124,196,255,.14); color:var(--blue)" onclick="openEditHabits()">✏️ Edit</span></h2>
+        <div id="habits"></div>
+      </div>
+
+      <div class="card c-yellow money">
+        <h2>Earned Today</h2>
+        <div class="rupee"><b>₹</b><input type="number" id="in-earned" inputmode="decimal" placeholder="0" oninput="onField('earned', this.value)"></div>
+      </div>
+
+      <div class="card">
+        <h2>Tomorrow #1 — do this before anything else</h2>
+        <input type="text" id="in-tmr" placeholder="Single most important task tomorrow" oninput="onField('tmr1', this.value)">
+        <div class="btns">
+          <button class="btn" onclick="addToTasks()">＋ Google Tasks</button>
+          <button class="btn ghost" onclick="blockDeepWork()">🎯 Block 6–9 AM</button>
+        </div>
+      </div>
+
+      </div><div class="col">
+      <div class="card c-blue">
+        <h2><span>📋 Google Tasks — synced</span> <span class="pill" style="cursor:pointer; background:rgba(124,196,255,.14); color:var(--blue)" onclick="loadTasks(true)">↻ refresh</span></h2>
+        <div id="tk-list"><div class="note">Loading…</div></div>
+        <div class="addrow"><input type="text" id="newTask" placeholder="Add a task (due today)" onkeydown="if(event.key==='Enter')addTaskInline()"><button class="btn" onclick="addTaskInline()">Add</button></div>
+      </div>
+
+      <div class="card c-red">
+        <h2><span>Reflection</span> <span class="pill" id="editReflBtn" style="cursor:pointer; display:none; background:rgba(124,196,255,.14); color:var(--blue)" onclick="openEditRefl()">✏️ Edit</span></h2>
+        <div id="reflFieldsBox"></div>
+        <label class="f">Energy</label>
+        <div class="seg" id="seg-energy">
+          <button onclick="setEnergy('High')">High</button>
+          <button onclick="setEnergy('Medium')">Medium</button>
+          <button onclick="setEnergy('Low')">Low</button>
+        </div>
+      </div>
+      </div></div>
+    </div>
+
+    <!-- STUDY (GATE 2027) TAB -->
+    <div id="tab-gate" style="display:none">
+      <div class="cols"><div class="col">
+      <div class="card c-green" id="g-head"></div>
+
+      <div class="card c-blue">
+        <h2><span>Daily Non-Negotiables</span> <span class="pill" id="g-kpill">—</span></h2>
+        <div id="g-check"></div>
+      </div>
+
+      <div class="card">
+        <h2><span>Today's Mission</span> <span class="pill" id="g-mpill">—</span></h2>
+        <div id="g-mission"></div>
+        <div class="btns">
+          <button class="btn" onclick="gCalSync()">📅 Sync with Calendar</button>
+          <button class="btn ghost" onclick="gRebuild()">↻ Rebuild</button>
+        </div>
+      </div>
+      </div><div class="col">
+
+      <div class="card c-blue">
+        <h2><span>Today's Schedule</span> <span class="pill" id="g-cpill" style="cursor:pointer" onclick="gCalRefresh()">—</span></h2>
+        <div id="g-cal"></div>
+      </div>
+
+      <details class="card c-green" id="g-road-d">
+        <summary><h2 style="margin:0"><span>🗺️ Study roadmap</span></h2><span class="pill" id="g-rpill"></span></summary>
+        <div id="g-road"></div>
+      </details>
+
+      <details class="card c-blue" id="g-syl-d" ontoggle="gateRender()">
+        <summary><h2 style="margin:0"><span>Syllabus</span></h2><span class="pill" id="g-spill"></span></summary>
+        <div class="seg gseg" id="g-paper" style="margin-bottom:10px"><button data-v="CS" onclick="gSetPaper('CS')">GATE CS</button><button data-v="DA" onclick="gSetPaper('DA')">GATE DA</button></div>
+        <div id="g-syl"></div>
+      </details>
+
+      <details class="card c-red" id="g-off-d">
+        <summary><h2 style="margin:0"><span>📢 GATE 2027 official</span></h2><span class="pill" id="g-opill"></span></summary>
+        <div id="g-off"></div>
+      </details>
+
+      <details class="card c-red" id="g-mocks-d" ontoggle="gateRender()">
+        <summary><h2 style="margin:0"><span>Mock Tests</span></h2><span class="pill" style="background:rgba(124,196,255,.14); color:var(--blue)" onclick="event.preventDefault(); gOpenMock()">＋ Add</span></summary>
+        <div id="g-mocks"></div>
+      </details>
+
+      <details class="card c-yellow" id="g-week-d" ontoggle="gateRender()">
+        <summary><h2 style="margin:0"><span>Weekly Report</span></h2><span class="pill" id="g-wpill"></span></summary>
+        <div id="g-week"></div>
+      </details>
+
+      <details class="card c-blue">
+        <summary><h2 style="margin:0"><span>Study Mentor</span></h2></summary>
+        <div class="note" style="margin-bottom:8px">Your mentor for anything: doubts, teaching from zero, PYQ strategy, GATE procedure, stress and routine. <b>Brief</b> copies your real numbers (hours, accuracy, weak topics, mocks, today's mission) with your question — paste it into the Mentor so it advises from your data.</div>
+        <textarea id="g-q" rows="2" placeholder="e.g. Teach eigenvalues from zero · Quiz me on deadlock · Analyse my week"></textarea>
+        <div class="btns"><button class="btn" onclick="gCoach()">Brief + open Mentor ↗</button></div>
+      </details>
+
+      </div></div>
+    </div>
+
+    <!-- DASHBOARD TAB -->
+    <div id="tab-dash" style="display:none">
+      <div class="cols"><div class="col">
+      <div class="card c-green" id="g-goal-card" style="display:none">
+        <h2><span>🎯 Goal · GATE CS &amp; DA</span> <span class="pill" id="g-gpill"></span></h2>
+        <div id="g-goal"></div>
+        <div class="btns"><button class="btn ghost" onclick="switchTab('gate')">Open study plan →</button></div>
+      </div>
+      <div class="card c-blue" id="g-notes-card" style="display:none">
+        <h2><span>🔔 Day progress · Study</span> <span class="pill" id="g-npill"></span></h2>
+        <div id="g-nsum"></div>
+        <div id="g-notes" style="margin-top:12px"></div>
+        <div class="btns"><button class="btn ghost" id="g-nperm" onclick="gNotifyPerm()">🔔 Also pop these up as phone alerts</button></div>
+      </div>
+      <div class="card c-yellow money">
+        <h2><span id="d-month">This month</span> <span id="d-chip"></span></h2>
+        <div class="goal-top">
+          <div><span class="goal-amt" id="d-earned">₹0</span> <span class="goal-target" id="d-target"></span></div>
+          <div class="goal-target" id="d-pct"></div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="d-bar" style="width:0%"></div></div>
+        <div class="goal-stats">
+          <div class="goal-stat"><div class="v" id="st-rem">—</div><div class="k">Remaining</div></div>
+          <div class="goal-stat"><div class="v" id="st-days">—</div><div class="k">Days left</div></div>
+          <div class="goal-stat"><div class="v" id="st-need">—</div><div class="k">Need / day</div></div>
+          <div class="goal-stat"><div class="v" id="st-best">—</div><div class="k">Best day</div></div>
+        </div>
+        <div class="tgt-edit" id="tgt-edit">
+          <input type="number" id="in-target" inputmode="numeric" placeholder="Monthly target ₹">
+          <button class="btn" onclick="saveTarget()">Set</button>
+        </div>
+      </div>
+
+      </div><div class="col">
+      <div class="card c-blue">
+        <h2>Trends</h2>
+        <div class="money"><div class="clbl">Cumulative ₹ vs pace</div>
+        <canvas id="cv-line"></canvas></div>
+        <div class="clbl">Discipline — % habits done / day (30d) <span class="pill" id="d-disc" style="background:rgba(124,196,255,.14); color:var(--blue)"></span></div>
+        <canvas id="cv-disc" style="height:100px"></canvas>
+        <div class="heatmap" id="heat"></div>
+      </div>
+
+      <div class="card c-green money">
+        <h2>Earnings by month</h2>
+        <canvas id="cv-months"></canvas>
+      </div>
+      </div></div>
+    </div>
+
+    <div class="status" id="status" onclick="flushSave(true)"></div>
+    <div class="foot"><a id="sheetlink" href="#" target="_blank" rel="noopener">Open rise Study Log sheet ↗</a></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <dialog id="dlg">
+    <h2 style="font-size:12px; text-transform:uppercase; letter-spacing:.09em; color:var(--mut); margin:0 0 8px">Settings — app &amp; study</h2>
+    <div class="btns" style="margin-top:4px">
+      <button class="btn ghost" onclick="switchAccount()">👤 Switch account</button>
+      <button class="btn ghost" onclick="signOut()">Sign out</button>
+    </div>
+    <div class="btns"><button class="btn" onclick="copySetupLink()">📲 Copy setup link for other device</button></div>
+    <label class="f">App PIN</label>
+    <div class="note" id="pin-status" style="margin:-2px 0 8px"></div>
+    <input type="text" id="set-pin" inputmode="numeric" autocomplete="off" placeholder="4–8 digits — leave blank to keep">
+    <div class="btns" id="pin-remove-row" style="display:none; margin-top:8px">
+      <button class="btn ghost" type="button" onclick="removePin()">🔓 Remove PIN</button>
+    </div>
+    <div id="set-study" style="border-top:1px solid var(--border); margin-top:16px; padding-top:12px">
+      <h2 style="font-size:12px; text-transform:uppercase; letter-spacing:.09em; color:var(--mut); margin:0 0 4px">📚 Study</h2>
+        <div class="g2">
+          <div><label class="f">CS exam date</label><input type="date" id="g-set-cs"></div>
+          <div><label class="f">DA exam date</label><input type="date" id="g-set-da"></div>
+        </div>
+        <label class="f">Auto-plan Calendar (blocks + mission event, updated on open and after each log)</label>
+        <div class="seg sm" id="g-set-auto"><button data-v="yes" onclick="gSegPick(this)">On</button><button data-v="no" onclick="gSegPick(this)">Off — I'll tap Sync</button></div>
+        <label class="f">Exam dates are</label>
+        <div class="seg sm" id="g-set-conf"><button data-v="no" onclick="gSegPick(this)">Estimated</button><button data-v="yes" onclick="gSegPick(this)">Officially confirmed</button></div>
+        <div class="g2">
+          <div><label class="f">Study hours / day</label><input type="number" id="g-set-hrs" inputmode="decimal" min="1" max="16" step="0.5"></div>
+          <div><label class="f">Study window</label><input type="text" id="g-set-win" placeholder="06:00-23:00"></div>
+        </div>
+        <div class="btns"><button class="btn ghost" onclick="gateLoad(true)">↻ Sync</button><button class="btn" onclick="gSaveSettings()">Save study settings</button></div>
+        <div class="note" style="margin-top:10px">Data lives in your rise Study Log sheet: tabs <b>GATE Syllabus · GATE Log · GATE Mocks · GATE Settings</b>. Add or edit topics directly in <b>GATE Syllabus</b> — the app adapts. Topics match the official GATE 2027 CS &amp; DA syllabus (IIT Madras); official changes are applied automatically after the weekly check.</div>
+    </div>
+    <details>
+      <summary>Advanced</summary>
+      <label class="f">OAuth Client ID</label>
+      <input type="text" id="set-clientid">
+      <label class="f">Spreadsheet ID</label>
+      <input type="text" id="set-sheetid">
+      <div class="btns"><button class="btn ghost" onclick="applyTheme()">🎨 Re-apply sheet theme</button></div>
+      <div class="note" style="margin-top:10px">Rename/add/remove habits by editing the <b>header row</b> of the Log sheet — the app adapts.</div>
+    </details>
+    <div class="btns">
+      <button class="btn ghost" onclick="dlg.close()">Close</button>
+      <button class="btn" onclick="saveSettings()">Save & reload</button>
+    </div>
+  </dialog>
+
+  <!-- EDIT HABITS (Sundays only) -->
+  <dialog id="dlgHabits">
+    <h2 style="font-size:12px; text-transform:uppercase; letter-spacing:.09em; color:var(--mut); margin:0 0 8px">Edit Habits — Sunday reset</h2>
+    <div class="note" style="margin-bottom:8px">Rename, remove, or add habit columns. Saves straight to your Log sheet.</div>
+    <div id="habitEditList"></div>
+    <div class="addrow"><input type="text" id="newHabitName" placeholder="Add a new habit"><button class="btn" onclick="addHabitRow()">Add</button></div>
+    <div class="btns">
+      <button class="btn ghost" onclick="dlgHabits.close()">Cancel</button>
+      <button class="btn" onclick="saveHabitEdits()">Save changes</button>
+    </div>
+  </dialog>
+
+  <!-- EDIT REFLECTION FIELDS (Sundays only) -->
+  <dialog id="dlgRefl">
+    <h2 style="font-size:12px; text-transform:uppercase; letter-spacing:.09em; color:var(--mut); margin:0 0 8px">Edit Reflection Fields — Sunday reset</h2>
+    <div class="note" style="margin-bottom:8px">Rename, remove, or add reflection prompts. Energy stays fixed. Saves straight to your Log sheet.</div>
+    <div id="reflEditList"></div>
+    <div class="addrow"><input type="text" id="newReflName" placeholder="Add a new reflection prompt"><button class="btn" onclick="addReflRow()">Add</button></div>
+    <div class="btns">
+      <button class="btn ghost" onclick="dlgRefl.close()">Cancel</button>
+      <button class="btn" onclick="saveReflEdits()">Save changes</button>
+    </div>
+  </dialog>
+
+  <!-- Study: log a session -->
+  <dialog id="dlgGate">
+    <h2 class="dh" id="gd-title">Log session</h2>
+    <div class="gsub" id="gd-sub"></div>
+    <label class="f">Session</label>
+    <div class="seg sm" id="gd-type"><button data-v="Learn" onclick="gSegPick(this)">Learn</button><button data-v="Practice" onclick="gSegPick(this)">Practice</button><button data-v="Revise" onclick="gSegPick(this)">Revise</button><button data-v="Test" onclick="gSegPick(this)">Test</button></div>
+    <div class="gsub" id="gd-obj" style="margin-top:6px"></div>
+    <div class="g3">
+      <div><label class="f">Minutes</label><input type="number" id="gd-min" inputmode="numeric" min="0"></div>
+      <div><label class="f">Questions</label><input type="number" id="gd-qs" inputmode="numeric" min="0" placeholder="0"></div>
+      <div><label class="f">Correct</label><input type="number" id="gd-cor" inputmode="numeric" min="0" placeholder="0"></div>
+    </div>
+    <label class="f">Confidence now</label>
+    <div class="seg sm" id="gd-conf"><button data-v="1" onclick="gSegPick(this)">1</button><button data-v="2" onclick="gSegPick(this)">2</button><button data-v="3" onclick="gSegPick(this)">3</button><button data-v="4" onclick="gSegPick(this)">4</button><button data-v="5" onclick="gSegPick(this)">5</button></div>
+    <div id="gd-rate-box">
+      <label class="f">Recall (sets next revision)</label>
+      <div class="seg sm" id="gd-rate"><button data-v="Forgot" onclick="gSegPick(this)">Forgot</button><button data-v="Hard" onclick="gSegPick(this)">Hard</button><button data-v="Good" onclick="gSegPick(this)">Good</button><button data-v="Easy" onclick="gSegPick(this)">Easy</button></div>
+    </div>
+    <label class="f">Mistake / note to remember</label>
+    <textarea id="gd-note" rows="2"></textarea>
+    <div class="btns">
+      <button class="btn ghost" onclick="document.getElementById('dlgGate').close()">Cancel</button>
+      <button class="btn" id="gd-save" onclick="gSaveLog()">Save session</button>
+    </div>
+  </dialog>
+
+  <!-- Study: record a mock test -->
+  <dialog id="dlgMock">
+    <h2 class="dh">Record mock test</h2>
+    <label class="f">Paper</label>
+    <div class="seg sm" id="gm-paper"><button data-v="CS" onclick="gSegPick(this)">GATE CS</button><button data-v="DA" onclick="gSegPick(this)">GATE DA</button></div>
+    <div class="g2">
+      <div><label class="f">Date</label><input type="date" id="gm-date"></div>
+      <div><label class="f">Test name</label><input type="text" id="gm-name" placeholder="Full mock 1"></div>
+    </div>
+    <div class="g3">
+      <div><label class="f">Marks</label><input type="number" id="gm-marks" inputmode="decimal" step="0.01"></div>
+      <div><label class="f">Out of</label><input type="number" id="gm-max" inputmode="decimal"></div>
+      <div><label class="f">Minutes</label><input type="number" id="gm-min" inputmode="numeric"></div>
+    </div>
+    <div class="g3">
+      <div><label class="f">Attempted</label><input type="number" id="gm-att" inputmode="numeric" placeholder="of 65"></div>
+      <div><label class="f">Correct</label><input type="number" id="gm-cor" inputmode="numeric"></div>
+      <div><label class="f">Wrong</label><input type="number" id="gm-wr" inputmode="numeric"></div>
+    </div>
+    <label class="f">Weak areas / mistakes</label>
+    <textarea id="gm-weak" rows="2"></textarea>
+    <div class="gsub">Enter marks after negative marking, exactly as the test reports them.</div>
+    <div class="btns">
+      <button class="btn ghost" onclick="document.getElementById('dlgMock').close()">Cancel</button>
+      <button class="btn" onclick="gSaveMock()">Save mock</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- TAB BAR -->
+<nav class="tabbar" id="tabbar" style="display:none">
+  <div class="in">
+    <button id="tb-today" class="on" onclick="switchTab('today')"><b>☑︎</b>Today</button>
+    <button id="tb-gate" onclick="switchTab('gate')"><b>📚</b>Study</button>
+    <button id="tb-dash" onclick="switchTab('dash')"><b>📈</b>Dashboard<i class="nbadge" id="g-nbadge" style="display:none"></i></button>
+    <a id="tb-mentors" href="https://claude.ai/artifact/8B1jLDwVSHe35M8uMH4BdE" target="_blank" rel="noopener"><b>🦉</b>Mentors</a>
+  </div>
+</nav>
+
+<script src="./gate.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="gisReady()"></script>
+<script>
+"use strict";
+const SCOPES = "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/tasks https://www.googleapis.com/auth/calendar.events";
+const FIXED = ["Date","Day","Earned Today","Tomorrow #1","Energy"];
+const DEFAULT_HABITS = ["Deep Work","Workout","Meditation 30 mins","No Scrolling","Sleep 6hrs","Learned 30 min","Reflection Writing"];
+const REFL_PREFIX = "📝 ";
+const LEGACY_REFL = ["Wins","Learnings","Problems"];
+const DEFAULT_REFL = LEGACY_REFL.slice();
+function isReflHeader(h){ return h.indexOf(REFL_PREFIX) === 0 || LEGACY_REFL.includes(h); }
+function reflLabel(h){ return h.indexOf(REFL_PREFIX) === 0 ? h.slice(REFL_PREFIX.length) : h; }
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const USE_KEYS = ["open","habitTap","earned","tmr1","reflection","energy","tasksBtn","calBtn","dash","theme","gate","gateLog","gateMock"];
+const USAGE_HEADERS = ["Date"].concat(USE_KEYS);
+
+let cfg = JSON.parse(localStorage.getItem("rise.cfg") || "{}");
+let token = JSON.parse(localStorage.getItem("rise.tok") || sessionStorage.getItem("rise.tok") || "null");
+let tokenClient = null, gisLoaded = false;
+let headers = [], habits = [], rowsCache = [];
+let targets = {}, targetRows = [];
+let today = null, sheetRowIndex = null, saveTimer = null;
+let curTab = ["today","gate","dash"].includes(localStorage.getItem("rise.tab")) ? localStorage.getItem("rise.tab") : "today";
+let gtasks = [], gtasksStamp = 0;
+let usage = {}, usageDirty = false, usageRows = null, usageRowIndex = null, usageTimer = null;
+try{ usage = JSON.parse(localStorage.getItem("rise.use-" + new Date().toISOString().slice(0,10)) || "{}"); }catch(e){ usage = {}; }
+
+const $ = s => document.querySelector(s);
+const dlg = document.getElementById("dlg");
+const dlgHabits = document.getElementById("dlgHabits");
+const dlgRefl = document.getElementById("dlgRefl");
+let editHabits = [];
+let editRefl = [];
+let reflFields = [];
+
+function fmt(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function todayStr(){ return fmt(new Date()); }
+function tomorrowStr(){ const d=new Date(); d.setDate(d.getDate()+1); return fmt(d); }
+function tokenValid(){ return token && token.exp > Date.now(); }
+function fmtINR(n){
+  n = Math.round(n);
+  if (Math.abs(n) >= 1e7) return (n/1e7).toFixed(2).replace(/\.?0+$/,"") + "Cr";
+  if (Math.abs(n) >= 1e5) return (n/1e5).toFixed(1).replace(/\.0$/,"") + "L";
+  if (Math.abs(n) >= 1e3) return (n/1e3).toFixed(1).replace(/\.0$/,"") + "k";
+  return String(n);
+}
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $("#"+id).classList.add("active");
+  $("#tabbar").style.display = (id === "scr-app") ? "block" : "none";
+}
+/* ---------- desktop: keep the two columns the same height ---------- */
+function balanceCols(){
+  const wide = matchMedia("(min-width:980px)").matches;
+  document.querySelectorAll(".cols").forEach(box => {
+    if (box.offsetParent === null) return;                       // tab not visible: do it when shown
+    const cols = [...box.children].filter(c => c.classList.contains("col"));
+    if (cols.length !== 2) return;
+    if (!box._items){ box._items = []; cols.forEach((c, ci) => [...c.children].forEach(el => { el._home = ci; box._items.push(el); })); }
+    const items = box._items, n = items.length;
+    let pick = items.map(el => el._home);                          // phone: original order, one column
+    if (wide){
+      // best split: try every left/right assignment (≤ 2^14) and keep the one with the shortest tallest column;
+      // ties go to the arrangement closest to the original layout
+      const hs = items.map(el => el.offsetParent === null ? 0 : el.getBoundingClientRect().height + 18);
+      let best = Infinity, bestMask = 0;
+      if (n <= 14){
+        for (let m = 0; m < (1 << n); m += 2){                    // bit 0 stays 0: the tab's first card stays top-left
+          let a = 0, b = 0, moved = 0;
+          for (let i = 0; i < n; i++){ const r = (m >> i) & 1; if (r) b += hs[i]; else a += hs[i]; if (r !== items[i]._home) moved++; }
+          const score = Math.max(a, b) * 1000 + moved;
+          if (score < best){ best = score; bestMask = m; }
+        }
+        pick = items.map((el, i) => (bestMask >> i) & 1);
+      }
+    }
+    const place = items.map((el, i) => [el, pick[i]]);
+    // only touch the DOM when the arrangement actually changes (keeps reading order, no layout loops)
+    [0, 1].forEach(ci => {
+      const want = place.filter(p => p[1] === ci).map(p => p[0]), have = [...cols[ci].children];
+      if (want.length !== have.length || want.some((el, i) => el !== have[i])) want.forEach(el => cols[ci].appendChild(el));
+    });
+  });
+}
+let _balRaf = 0;
+function queueBalance(){ cancelAnimationFrame(_balRaf); _balRaf = requestAnimationFrame(balanceCols); }
+addEventListener("resize", queueBalance);
+if (window.ResizeObserver){
+  const ro = new ResizeObserver(queueBalance);
+  addEventListener("DOMContentLoaded", () => document.querySelectorAll(".cols > .col > *").forEach(el => ro.observe(el)));
+}
+function openGoal(){
+  switchTab("dash");
+  const c = $("#g-goal-card");
+  if (c && c.style.display !== "none") setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+}
+function switchTab(t){
+  curTab = t;
+  try{ localStorage.setItem("rise.tab", t); }catch(e){}
+  ["today","gate","dash"].forEach(k=>{
+    $("#tab-"+k).style.display = t===k ? "" : "none";
+    $("#tb-"+k).classList.toggle("on", t===k);
+  });
+  if (t === "dash"){ bump("dash"); renderDash(); }
+  if (t === "gate" && typeof gateOpen === "function"){ bump("gate"); gateOpen(); }
+  if (t === "today" && typeof gRenderStrip === "function") gRenderStrip();
+  queueBalance();
+  window.scrollTo(0, 0);
+}
+function toast(msg, ms){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"), ms||2600); }
+function setStatus(msg, err){ const s=$("#status"); s.textContent=msg||""; s.className="status"+(err?" err":""); }
+
+/* ---------- auth ---------- */
+function gisReady(){
+  gisLoaded = true;
+  if (cfg.clientId) initTokenClient();
+  boot();
+}
+function initTokenClient(){
+  if (!gisLoaded || !cfg.clientId) return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: cfg.clientId, scope: SCOPES,
+    callback: (t)=>{
+      signingIn = false;
+      if (t.error){ authFailed(t.error); return; }
+      token = { access_token: t.access_token, exp: Date.now() + (t.expires_in - 90) * 1000 };
+      localStorage.setItem("rise.tok", JSON.stringify(token));
+      localStorage.setItem("rise.auth", "1");
+      disarmTapSignIn();
+      // Already inside the app (token refresh): don't rebuild the screen, just sync.
+      if (document.querySelector("#scr-app.active") && cfg.sheetId){ setStatus("Syncing…"); loadData(); }
+      else start();
+    },
+    error_callback: (e)=>{ signingIn = false; authFailed(e && e.type); }
+  });
+}
+let signingIn = false;
+function signIn(force){
+  if (!tokenClient){ toast("Google script still loading — try again"); return; }
+  if (signingIn && !force) return;           // avoid stacking several Google pop-ups
+  signingIn = true;
+  setTimeout(()=>{ signingIn = false; }, 15000);
+  const first = !localStorage.getItem("rise.auth");
+  tokenClient.requestAccessToken({ prompt: (force || first) ? "select_account" : "" });
+}
+function authFailed(why){
+  const msg = why === "popup_failed_to_open" ? "Pop-up blocked — tap here to sign in"
+            : why === "popup_closed" ? "Sign-in closed — tap here to try again"
+            : "Sign-in failed (" + (why||"unknown") + ") — tap here to retry";
+  if (document.querySelector("#scr-app.active")){ setStatus("⚠ " + msg + " (your entries are kept on this phone)", true); armTapSignIn(); }
+  else toast(msg);
+}
+// Tap-to-sign-in: uses "click" (counts as a user gesture on iPhone + Android, pointerdown does not on iOS)
+// and stays armed until sign-in actually succeeds, instead of firing only once.
+let tapArmed = false;
+function tapSignIn(){ if (!tokenValid()) signIn(); else disarmTapSignIn(); }
+function armTapSignIn(){ if (tapArmed) return; tapArmed = true; document.addEventListener("click", tapSignIn, true); }
+function disarmTapSignIn(){ tapArmed = false; document.removeEventListener("click", tapSignIn, true); }
+// Refresh early: if the token has <5 min left, renew it on the next tap so it never dies mid-save.
+document.addEventListener("click", ()=>{
+  if (token && tokenValid() && token.exp - Date.now() < 5*60*1000 && !signingIn) signIn();
+}, true);
+function switchAccount(){
+  dlg.close();
+  token = null; localStorage.removeItem("rise.tok");
+  signIn(true);
+}
+function signOut(){
+  if (token) try{ google.accounts.oauth2.revoke(token.access_token, ()=>{}); }catch(e){}
+  token = null; localStorage.removeItem("rise.tok");
+  dlg.close(); showScreen("scr-signin");
+}
+
+/* ---------- config transfer ---------- */
+function importCfgFromHash(){
+  const m = location.hash.match(/cfg=([A-Za-z0-9+/=_-]+)/);
+  if (!m) return;
+  try{
+    const o = JSON.parse(atob(decodeURIComponent(m[1])));
+    if (o.clientId) cfg.clientId = cleanClientId(o.clientId);
+    if (o.sheetId) cfg.sheetId = String(o.sheetId).trim();
+    localStorage.setItem("rise.cfg", JSON.stringify(cfg));
+    history.replaceState(null, "", location.pathname);
+    toast("Setup imported from link ✓ — now sign in");
+  }catch(e){}
+}
+function copySetupLink(){
+  if (!cfg.clientId){ toast("No Client ID saved yet"); return; }
+  const link = location.origin + location.pathname + "#cfg=" +
+    btoa(JSON.stringify({ clientId: cfg.clientId, sheetId: cfg.sheetId || "" }));
+  const done = ()=> toast("Setup link copied — send it to your other device and open it");
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(done).catch(()=> window.prompt("Copy this link:", link));
+  } else window.prompt("Copy this link:", link);
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  if (localStorage.getItem("rise.pin") && !sessionStorage.getItem("rise.unlocked")){ showScreen("scr-lock"); return; }
+  if (!cfg.clientId){ showScreen("scr-setup"); return; }
+  if (!tokenClient) initTokenClient();
+  if (tokenValid() || (cfg.sheetId && localStorage.getItem("rise.cache"))) start();
+  else showScreen("scr-signin");
+}
+function start(){
+  if (!cfg.sheetId){ showScreen("scr-sheet"); return; }
+  showScreen("scr-app");
+  if (!window.__z1opened){ window.__z1opened = 1; bump("open"); }
+  hydrateFromCache();
+  if (typeof gHydrate === "function" && !G.loaded) gHydrate();
+  switchTab(curTab);
+  if (tokenValid()) loadData();
+  else {
+    setStatus("Offline copy — tap anywhere to sign in (edits are kept)", true);
+    armTapSignIn();
+  }
+}
+function hydrateFromCache(){
+  try{
+    const c = JSON.parse(localStorage.getItem("rise.cache") || "null");
+    if (!c || !c.headers || !c.headers.length) return;
+    headers = c.headers; rowsCache = c.rowsCache || [];
+    targets = c.targets || {}; targetRows = c.targetRows || [];
+    habits = headers.filter(h => !FIXED.includes(h) && !isReflHeader(h));
+    reflFields = headers.filter(isReflHeader);
+    const idx = rowsCache.findIndex(r => (r[0]||"") === todayStr());
+    if (idx >= 0){ sheetRowIndex = idx + 2; today = parseRow(rowsCache[idx]); }
+    else { sheetRowIndex = null; today = blankDay(); }
+    const d = localStorage.getItem("rise.draft-" + todayStr());
+    if (d) today = JSON.parse(d);
+    renderToday();
+  }catch(e){}
+}
+function saveClientId(){
+  const v = cleanClientId($("#in-clientid").value);
+  if (!v){ toast("Paste your Client ID first"); return; }
+  cfg.clientId = v; localStorage.setItem("rise.cfg", JSON.stringify(cfg));
+  initTokenClient(); showScreen("scr-signin");
+}
+function parseSheetId(v){
+  const m = v.match(/\/d\/([a-zA-Z0-9-_]+)/); return m ? m[1] : v.trim();
+}
+function cleanClientId(v){
+  return String(v||"").trim().replace(/\s+/g,"").replace(/^https?:\/\//i,"").replace(/\/+$/,"");
+}
+function useExistingSheet(){
+  const v = $("#in-sheetid").value.trim();
+  if (!v){ toast("Paste the Spreadsheet ID or URL"); return; }
+  cfg.sheetId = parseSheetId(v); localStorage.setItem("rise.cfg", JSON.stringify(cfg));
+  start();
+}
+
+/* ---------- api ---------- */
+async function api(url, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({ "Authorization": "Bearer " + (token ? token.access_token : ""), "Content-Type": "application/json" }, opts.headers || {});
+  const r = await fetch(url, opts);
+  if (r.status === 401){
+    token = null; localStorage.removeItem("rise.tok");
+    if (document.querySelector("#scr-app.active")){ setStatus("⚠ Session expired — tap anywhere to sign in (edits are kept)", true); armTapSignIn(); }
+    else showScreen("scr-signin");
+    throw new Error("Session expired — sign in again");
+  }
+  if (!r.ok){
+    const t = await r.text();
+    throw new Error("Error " + r.status + ": " + t.slice(0, 160));
+  }
+  if (r.status === 204) return {};
+  return r.json();
+}
+const SBASE = () => "https://sheets.googleapis.com/v4/spreadsheets/" + cfg.sheetId;
+
+/* ---------- sheet ---------- */
+async function createSheet(){
+  if (!tokenValid()){ signIn(); return; }
+  try{
+    toast("Creating sheet…", 1500);
+    const HEADERS = ["Date","Day", ...DEFAULT_HABITS, "Earned Today","Tomorrow #1", ...DEFAULT_REFL, "Energy"];
+    const body = {
+      properties: { title: "rise — Study Log" },
+      sheets: [
+        { properties: { title: "Log", gridProperties: { frozenRowCount: 1 } },
+          data: [{ startRow: 0, startColumn: 0,
+            rowData: [{ values: HEADERS.map(h => ({ userEnteredValue: { stringValue: h } })) }] }] },
+        { properties: { title: "Targets" },
+          data: [{ startRow: 0, startColumn: 0,
+            rowData: [{ values: [{userEnteredValue:{stringValue:"Month"}},{userEnteredValue:{stringValue:"Target"}}] }] }] },
+        { properties: { title: "Usage" },
+          data: [{ startRow: 0, startColumn: 0,
+            rowData: [{ values: USAGE_HEADERS.map(h => ({ userEnteredValue: { stringValue: h } })) }] }] }
+      ]
+    };
+    const js = await api("https://sheets.googleapis.com/v4/spreadsheets", { method: "POST", body: JSON.stringify(body) });
+    cfg.sheetId = js.spreadsheetId; localStorage.setItem("rise.cfg", JSON.stringify(cfg));
+    toast("Sheet created ✓");
+    headers = HEADERS.slice();
+    try{ await applyTheme(true); }catch(e){}
+    start();
+  }catch(e){ toast(e.message); }
+}
+
+async function ensureSchema(){
+  const missing = FIXED.filter(h => !headers.includes(h) && h !== "Date" && h !== "Day");
+  if (!headers.includes("Date")) return;
+  let changed = false;
+  if (missing.length){ headers = headers.concat(missing); changed = true; }
+  if (!headers.some(isReflHeader)){ headers = headers.concat(DEFAULT_REFL); changed = true; }
+  if (changed){
+    await api(SBASE() + "/values/" + encodeURIComponent("Log!A1") + "?valueInputOption=RAW",
+      { method: "PUT", body: JSON.stringify({ values: [headers] }) });
+  }
+}
+
+async function loadTargets(){
+  try{
+    const js = await api(SBASE() + "/values/" + encodeURIComponent("Targets!A2:B60"));
+    targetRows = js.values || [];
+    targets = {};
+    targetRows.forEach(r => { if (r[0]) targets[r[0]] = parseFloat(r[1]) || 0; });
+  }catch(e){
+    if (String(e.message).includes("Unable to parse range")){
+      try{
+        await api(SBASE() + ":batchUpdate", { method:"POST",
+          body: JSON.stringify({ requests: [{ addSheet: { properties: { title: "Targets" } } }] }) });
+        await api(SBASE() + "/values/" + encodeURIComponent("Targets!A1") + "?valueInputOption=RAW",
+          { method: "PUT", body: JSON.stringify({ values: [["Month","Target"]] }) });
+        targetRows = []; targets = {};
+      }catch(e2){}
+    }
+  }
+}
+
+async function loadData(){
+  try{
+    setStatus(rowsCache.length ? "Syncing…" : "Loading…");
+    const js = await api(SBASE() + "/values/" + encodeURIComponent("Log!A1:AZ3000"));
+    const v = js.values || [];
+    headers = v[0] && v[0].length ? v[0] : ["Date","Day", ...DEFAULT_HABITS, "Earned Today","Tomorrow #1", ...DEFAULT_REFL, "Energy"];
+    if (!(v[0] && v[0].length)){
+      await api(SBASE() + "/values/" + encodeURIComponent("Log!A1") + "?valueInputOption=RAW",
+        { method: "PUT", body: JSON.stringify({ values: [headers] }) });
+    }
+    rowsCache = v.slice(1);
+    await ensureSchema();
+    habits = headers.filter(h => !FIXED.includes(h) && !isReflHeader(h));
+    reflFields = headers.filter(isReflHeader);
+    const t = todayStr();
+    const idx = rowsCache.findIndex(r => (r[0]||"") === t);
+    if (idx >= 0){ sheetRowIndex = idx + 2; today = parseRow(rowsCache[idx]); }
+    else { sheetRowIndex = null; today = blankDay(); }
+    const pend = localStorage.getItem("rise.pending-" + t) && localStorage.getItem("rise.draft-" + t);
+    if (pend){
+      // Edits made while signed out: keep them and push them to the Sheet now.
+      today = JSON.parse(pend);
+      await saveToday();
+    } else localStorage.setItem("rise.draft-" + t, JSON.stringify(today));
+    await loadTargets();
+    try{ localStorage.setItem("rise.cache", JSON.stringify({ headers, rowsCache, targets, targetRows })); }catch(e){}
+    renderToday(); if (curTab === "dash") renderDash();
+    setStatus("");
+    loadTasks(false);
+    if (typeof gateLoad === "function") gateLoad(false);
+  }catch(e){
+    const draft = localStorage.getItem("rise.draft-" + todayStr());
+    if (draft){ today = JSON.parse(draft); if (!habits.length) habits = Object.keys(today.checks || {}); renderToday(); }
+    setStatus("⚠ " + e.message + " — tap to retry", true);
+  }
+}
+function blankDay(){
+  const o = { checks:{}, earned:"", tmr1:"", refl:{}, energy:"" };
+  habits.forEach(h => o.checks[h] = false);
+  reflFields.forEach(h => o.refl[h] = "");
+  return o;
+}
+function parseRow(r){
+  const o = { checks:{}, earned:"", tmr1:"", refl:{}, energy:"" };
+  headers.forEach((h,i)=>{
+    const val = r[i] === undefined ? "" : String(r[i]);
+    if (h === "Earned Today") o.earned = val;
+    else if (h === "Tomorrow #1") o.tmr1 = val;
+    else if (h === "Energy") o.energy = val;
+    else if (isReflHeader(h)) o.refl[h] = val;
+    else if (!FIXED.includes(h)) o.checks[h] = (val.toUpperCase() === "TRUE");
+  });
+  return o;
+}
+function buildRow(){
+  return headers.map(h=>{
+    if (h === "Date") return todayStr();
+    if (h === "Day") return DAYS[new Date().getDay()];
+    if (h === "Earned Today") return today.earned === "" ? "" : String(today.earned);
+    if (h === "Tomorrow #1") return today.tmr1 || "";
+    if (h === "Energy") return today.energy || "";
+    if (isReflHeader(h)) return today.refl[h] || "";
+    return today.checks[h] ? "TRUE" : "FALSE";
+  });
+}
+async function saveToday(){
+  const row = buildRow();
+  const base = SBASE() + "/values/";
+  if (sheetRowIndex){
+    await api(base + encodeURIComponent("Log!A" + sheetRowIndex) + "?valueInputOption=USER_ENTERED",
+      { method: "PUT", body: JSON.stringify({ values: [row] }) });
+    const idx = sheetRowIndex - 2;
+    if (rowsCache[idx]) rowsCache[idx] = row;
+  } else {
+    const js = await api(base + encodeURIComponent("Log!A1") + ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",
+      { method: "POST", body: JSON.stringify({ values: [row] }) });
+    const m = js.updates && js.updates.updatedRange && js.updates.updatedRange.match(/![A-Z]+(\d+)/);
+    if (m) sheetRowIndex = parseInt(m[1], 10);
+    rowsCache.push(row);
+  }
+  localStorage.setItem("rise.draft-" + todayStr(), JSON.stringify(today));
+  localStorage.removeItem("rise.pending-" + todayStr());
+  setStatus("Saved ✓");
+  setTimeout(()=>{ if ($("#status").textContent === "Saved ✓") setStatus(""); }, 2000);
+}
+function flushSave(immediate){
+  clearTimeout(saveTimer);
+  if (!tokenValid()){
+    setStatus("Saved on this phone — tap anywhere to sign in and sync", true);
+    armTapSignIn();
+    if (immediate) signIn();
+    return;
+  }
+  const run = ()=> saveToday().catch(e=> setStatus("⚠ " + e.message + " — tap to retry", true));
+  if (immediate) run(); else saveTimer = setTimeout(run, 900);
+}
+function markDirty(){
+  localStorage.setItem("rise.draft-" + todayStr(), JSON.stringify(today));
+  localStorage.setItem("rise.pending-" + todayStr(), "1");
+  setStatus("Saving…");
+  flushSave(false);
+}
+function onField(k, v){ today[k] = v; bump(k); markDirty(); }
+function setEnergy(v){ today.energy = (today.energy === v) ? "" : v; bump("energy"); renderEnergy(); markDirty(); }
+
+/* ---------- today render ---------- */
+function renderToday(){
+  const d = new Date();
+  $("#dateline").textContent = DAYS[d.getDay()] + ", " + d.toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" }) + " — one step closer, buddy";
+  const isSunday = d.getDay() === 0;
+  $("#editHabitsBtn").style.display = isSunday ? "" : "none";
+  $("#editReflBtn").style.display = isSunday ? "" : "none";
+  const list = $("#habits"); list.innerHTML = "";
+  habits.forEach(h=>{
+    const div = document.createElement("div");
+    div.className = "row" + (today.checks[h] ? " done" : "");
+    div.innerHTML = '<div class="cb">' + (today.checks[h] ? "✓" : "") + '</div><label></label>';
+    div.querySelector("label").textContent = h;
+    div.onclick = ()=>{ today.checks[h] = !today.checks[h]; bump("habitTap"); renderToday(); markDirty(); };
+    list.appendChild(div);
+  });
+  const done = habits.filter(h=>today.checks[h]).length;
+  $("#pct").textContent = done + "/" + habits.length;
+  setVal("#in-earned", today.earned);
+  setVal("#in-tmr", today.tmr1);
+  renderReflFields();
+  renderEnergy();
+  $("#streak").textContent = calcStreak();
+  if (typeof gRenderBadge === "function") gRenderBadge();
+  $("#sheetlink").href = "https://docs.google.com/spreadsheets/d/" + cfg.sheetId;
+}
+function renderReflFields(){
+  const box = $("#reflFieldsBox"); if (!box) return;
+  // Only rebuilds when the set of fields actually changed, so typing never gets interrupted.
+  const sig = reflFields.join("|");
+  if (box.dataset.sig !== sig){
+    box.innerHTML = "";
+    reflFields.forEach((h,i)=>{
+      const label = document.createElement("label");
+      label.className = "f"; if (i === 0) label.style.marginTop = "0";
+      label.textContent = reflLabel(h);
+      const ta = document.createElement("textarea");
+      ta.rows = 2; ta.dataset.h = h;
+      ta.oninput = ()=>{ today.refl[h] = ta.value; bump("reflection"); markDirty(); };
+      box.appendChild(label); box.appendChild(ta);
+    });
+    box.dataset.sig = sig;
+  }
+  box.querySelectorAll("textarea").forEach(ta=>{
+    const h = ta.dataset.h;
+    if (document.activeElement !== ta) ta.value = (today.refl && today.refl[h]) || "";
+  });
+}
+function setVal(sel, v){ const e = $(sel); if (document.activeElement !== e) e.value = v || ""; }
+function renderEnergy(){
+  document.querySelectorAll("#seg-energy button").forEach(b=>{
+    b.classList.toggle("on", b.textContent === today.energy);
+  });
+}
+
+/* ---------- edit habits (Sundays only) ---------- */
+function openEditHabits(){
+  if (new Date().getDay() !== 0){ toast("Habit editing opens on Sundays"); return; }
+  editHabits = habits.map(h => ({ orig: h, name: h }));
+  $("#newHabitName").value = "";
+  renderHabitEditList();
+  dlgHabits.showModal();
+}
+function renderHabitEditList(){
+  const list = $("#habitEditList"); list.innerHTML = "";
+  editHabits.forEach((e,i)=>{
+    const row = document.createElement("div");
+    row.className = "addrow"; row.style.marginBottom = "6px";
+    row.innerHTML = '<input type="text" style="flex:1"><button class="btn ghost" style="padding:6px 10px">✕</button>';
+    const inp = row.querySelector("input"); inp.value = e.name;
+    inp.oninput = ()=>{ editHabits[i].name = inp.value; updateHabitDupHighlights(); };
+    row.querySelector("button").onclick = ()=>{ editHabits.splice(i,1); renderHabitEditList(); };
+    list.appendChild(row);
+  });
+  updateHabitDupHighlights();
+}
+function updateHabitDupHighlights(){
+  // Only toggles classes/warning text — never touches the <input> nodes, so typing never loses focus.
+  const list = $("#habitEditList");
+  const counts = {};
+  editHabits.forEach(e=>{ const n = e.name.trim(); if (n) counts[n] = (counts[n]||0) + 1; });
+  Array.from(list.children).forEach((row,i)=>{
+    const n = (editHabits[i] && editHabits[i].name.trim()) || "";
+    row.classList.toggle("habit-dup", !!n && counts[n] > 1);
+  });
+  const dupCount = Object.values(counts).filter(c=>c>1).length;
+  let warn = $("#habitDupWarn");
+  if (dupCount){
+    if (!warn){
+      warn = document.createElement("div");
+      warn.id = "habitDupWarn";
+      warn.className = "note";
+      warn.style.color = "var(--pink)";
+      list.parentNode.insertBefore(warn, list.nextSibling);
+    }
+    warn.textContent = "⚠ Duplicate names highlighted — Save will auto-number them (e.g. \"" + Object.keys(counts).find(k=>counts[k]>1) + " 2\") unless you rename first.";
+  } else if (warn) warn.remove();
+}
+function addHabitRow(){
+  const v = $("#newHabitName").value.trim();
+  if (!v) return;
+  if (editHabits.some(e=>e.name===v)){ toast("Already in list"); return; }
+  editHabits.push({ orig: null, name: v });
+  $("#newHabitName").value = "";
+  renderHabitEditList();
+}
+async function saveHabitEdits(){
+  const cleaned = editHabits.map(e=>({ orig:e.orig, name:e.name.trim() })).filter(e=>e.name);
+  if (!cleaned.length){ toast("Add at least one habit"); return; }
+  // auto-number duplicates instead of silently blocking save
+  const seen = {};
+  cleaned.forEach(e=>{
+    let n = e.name, k = 2;
+    while (seen[n]){ n = e.name + " " + k; k++; }
+    seen[n] = true; e.name = n;
+  });
+  const names = cleaned.map(e=>e.name);
+  if (names.some(n=>FIXED.includes(n) || reflFields.some(rf=>reflLabel(rf)===n))){ toast("A habit name clashes with a fixed column or reflection field — rename it"); return; }
+  if (!tokenValid()){ toast("Signing you in — tap Save again after"); signIn(); return; }
+  try{
+    toast("Saving habit changes…", 1500);
+    const removedNames = habits.filter(h => !cleaned.some(e=>e.orig===h));
+    if (removedNames.length){
+      const meta = await api(SBASE() + "?fields=sheets.properties");
+      const logSheet = (meta.sheets||[]).find(s=>s.properties.title==="Log");
+      const logId = logSheet && logSheet.properties.sheetId;
+      const idxs = removedNames.map(h=>headers.indexOf(h)).filter(i=>i>=0).sort((a,b)=>b-a);
+      const req = idxs.map(i=>({ deleteDimension: { range: { sheetId: logId, dimension:"COLUMNS", startIndex:i, endIndex:i+1 } } }));
+      if (req.length) await api(SBASE() + ":batchUpdate", { method:"POST", body: JSON.stringify({ requests: req }) });
+      idxs.forEach(i=> headers.splice(i,1));
+    }
+    cleaned.forEach(e=>{
+      if (e.orig && e.orig !== e.name){
+        const i = headers.indexOf(e.orig);
+        if (i>=0) headers[i] = e.name;
+      }
+    });
+    cleaned.filter(e=>!e.orig).forEach(e=>{ if (!headers.includes(e.name)) headers.push(e.name); });
+    await api(SBASE() + "/values/" + encodeURIComponent("Log!A1") + "?valueInputOption=RAW",
+      { method:"PUT", body: JSON.stringify({ values:[headers] }) });
+    const newChecks = {};
+    cleaned.forEach(e=>{ newChecks[e.name] = e.orig ? !!today.checks[e.orig] : false; });
+    today.checks = newChecks;
+    habits = names.slice();
+    dlgHabits.close();
+    renderToday();
+    markDirty();
+    toast("Habits updated ✓");
+  }catch(e){ toast(e.message); }
+}
+
+/* ---------- edit reflection fields (Sundays only) ---------- */
+function openEditRefl(){
+  if (new Date().getDay() !== 0){ toast("Reflection editing opens on Sundays"); return; }
+  editRefl = reflFields.map(h => ({ orig: h, name: reflLabel(h) }));
+  $("#newReflName").value = "";
+  renderReflEditList();
+  dlgRefl.showModal();
+}
+function renderReflEditList(){
+  const list = $("#reflEditList"); list.innerHTML = "";
+  editRefl.forEach((e,i)=>{
+    const row = document.createElement("div");
+    row.className = "addrow"; row.style.marginBottom = "6px";
+    row.innerHTML = '<input type="text" style="flex:1"><button class="btn ghost" style="padding:6px 10px">✕</button>';
+    const inp = row.querySelector("input"); inp.value = e.name;
+    inp.oninput = ()=>{ editRefl[i].name = inp.value; updateReflDupHighlights(); };
+    row.querySelector("button").onclick = ()=>{ editRefl.splice(i,1); renderReflEditList(); };
+    list.appendChild(row);
+  });
+  updateReflDupHighlights();
+}
+function updateReflDupHighlights(){
+  // Only toggles classes — never touches the <input> nodes, so typing never loses focus.
+  const list = $("#reflEditList");
+  const counts = {};
+  editRefl.forEach(e=>{ const n = e.name.trim(); if (n) counts[n] = (counts[n]||0) + 1; });
+  Array.from(list.children).forEach((row,i)=>{
+    const n = (editRefl[i] && editRefl[i].name.trim()) || "";
+    row.classList.toggle("habit-dup", !!n && counts[n] > 1);
+  });
+}
+function addReflRow(){
+  const v = $("#newReflName").value.trim();
+  if (!v) return;
+  if (editRefl.some(e=>e.name===v)){ toast("Already in list"); return; }
+  editRefl.push({ orig: null, name: v });
+  $("#newReflName").value = "";
+  renderReflEditList();
+}
+async function saveReflEdits(){
+  const cleaned = editRefl.map(e=>({ orig:e.orig, name:e.name.trim() })).filter(e=>e.name);
+  if (!cleaned.length){ toast("Add at least one reflection field"); return; }
+  const seen = {};
+  cleaned.forEach(e=>{
+    let n = e.name, k = 2;
+    while (seen[n]){ n = e.name + " " + k; k++; }
+    seen[n] = true; e.name = n;
+  });
+  if (cleaned.some(e=>FIXED.includes(e.name) || habits.includes(e.name))){ toast("Name clashes with a fixed column or habit — rename it"); return; }
+  if (!tokenValid()){ toast("Signing you in — tap Save again after"); signIn(); return; }
+  try{
+    toast("Saving reflection changes…", 1500);
+    const removed = reflFields.filter(h => !cleaned.some(e=>e.orig===h));
+    if (removed.length){
+      const meta = await api(SBASE() + "?fields=sheets.properties");
+      const logSheet = (meta.sheets||[]).find(s=>s.properties.title==="Log");
+      const logId = logSheet && logSheet.properties.sheetId;
+      const idxs = removed.map(h=>headers.indexOf(h)).filter(i=>i>=0).sort((a,b)=>b-a);
+      const req = idxs.map(i=>({ deleteDimension: { range: { sheetId: logId, dimension:"COLUMNS", startIndex:i, endIndex:i+1 } } }));
+      if (req.length) await api(SBASE() + ":batchUpdate", { method:"POST", body: JSON.stringify({ requests: req }) });
+      idxs.forEach(i=> headers.splice(i,1));
+    }
+    cleaned.forEach(e=>{
+      const newHeader = REFL_PREFIX + e.name;
+      if (e.orig){
+        const i = headers.indexOf(e.orig);
+        if (i>=0) headers[i] = newHeader;
+      } else if (!headers.includes(newHeader)){
+        headers.push(newHeader);
+      }
+    });
+    await api(SBASE() + "/values/" + encodeURIComponent("Log!A1") + "?valueInputOption=RAW",
+      { method:"PUT", body: JSON.stringify({ values:[headers] }) });
+    const newTodayRefl = {};
+    cleaned.forEach(e=>{
+      const newHeader = REFL_PREFIX + e.name;
+      newTodayRefl[newHeader] = e.orig ? (today.refl[e.orig] || "") : "";
+    });
+    today.refl = newTodayRefl;
+    reflFields = headers.filter(isReflHeader);
+    dlgRefl.close();
+    renderToday();
+    markDirty();
+    toast("Reflection fields updated ✓");
+  }catch(e){ toast(e.message); }
+}
+
+/* ---------- google tasks two-way sync ---------- */
+async function loadTasks(manual){
+  if (!tokenValid() || !$("#tk-list")) return;
+  try{
+    const js = await api("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?showCompleted=false&maxResults=20");
+    gtasks = (js.items || []).filter(t => t.title && t.title.trim());
+    gtasks.sort((a,b) => (a.due || "9999") < (b.due || "9999") ? -1 : 1);
+    gtasksStamp = Date.now();
+    renderTasks();
+    if (manual) toast("Tasks synced ↻");
+  }catch(e){ if (manual) toast(e.message); }
+}
+function renderTasks(){
+  const box = $("#tk-list"); box.innerHTML = "";
+  if (!gtasks.length){ box.innerHTML = '<div class="note">No open tasks — add one below or in the Google Tasks app.</div>'; return; }
+  const t0 = todayStr(), t1 = tomorrowStr();
+  gtasks.forEach(t=>{
+    const row = document.createElement("div");
+    row.className = "row";
+    let chip = "", cls = "duechip";
+    if (t.due){
+      const d = t.due.slice(0,10);
+      if (d < t0){ chip = "overdue"; cls += " over"; }
+      else if (d === t0) chip = "today";
+      else if (d === t1) chip = "tomorrow";
+      else chip = d.slice(5);
+    }
+    row.innerHTML = '<div class="cb"></div><label></label><span class="' + cls + '">' + chip + '</span>';
+    row.querySelector("label").textContent = t.title;
+    row.onclick = ()=> completeTask(t.id, row);
+    box.appendChild(row);
+  });
+}
+async function completeTask(id, row){
+  row.classList.add("done"); row.querySelector(".cb").textContent = "✓";
+  try{
+    await api("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks/" + id,
+      { method: "PATCH", body: JSON.stringify({ status: "completed" }) });
+    bump("tasksBtn");
+    setTimeout(()=>{ gtasks = gtasks.filter(t => t.id !== id); renderTasks(); }, 450);
+  }catch(e){ row.classList.remove("done"); row.querySelector(".cb").textContent = ""; toast(e.message); }
+}
+async function addTaskInline(){
+  const inp = $("#newTask");
+  const title = inp.value.trim();
+  if (!title){ toast("Type the task first"); return; }
+  if (!tokenValid()){ signIn(); return; }
+  try{
+    const t = await api("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks",
+      { method: "POST", body: JSON.stringify({ title, due: todayStr() + "T00:00:00.000Z", notes: "rise" }) });
+    inp.value = "";
+    gtasks.unshift(t); renderTasks();
+    bump("tasksBtn"); toast("Task added ✓");
+  }catch(e){ toast(e.message); }
+}
+document.addEventListener("visibilitychange", ()=>{
+  if (!document.hidden && tokenValid() && Date.now() - gtasksStamp > 30000) loadTasks(false);
+});
+
+/* ---------- shared data helpers ---------- */
+function dayMap(){
+  const map = {};
+  rowsCache.forEach(r=>{
+    const dt = r[0]; if (!dt) return;
+    let checked = 0, earned = 0;
+    headers.forEach((h,i)=>{
+      const v = r[i] === undefined ? "" : String(r[i]);
+      if (h === "Earned Today") earned = parseFloat(v) || 0;
+      else if (!FIXED.includes(h) && !isReflHeader(h) && v.toUpperCase() === "TRUE") checked++;
+    });
+    map[dt] = { checked, earned, real: rowIsReal(r) };
+  });
+  const t = todayStr();
+  const checked = habits.filter(h=>today && today.checks[h]).length;
+  const earned = today ? (parseFloat(today.earned) || 0) : 0;
+  const hasRefl = !!(today && today.refl && Object.values(today.refl).some(v => (v||"").trim()));
+  const real = (map[t] && map[t].real) || checked > 0 || earned > 0 || hasRefl || !!(today && (today.tmr1||"").trim());
+  map[t] = { checked, earned, real };
+  return map;
+}
+function rowIsReal(r){
+  return headers.some((h,i)=>{
+    const v = r[i] === undefined ? "" : String(r[i]);
+    if (h === "Earned Today") return parseFloat(v) > 0;
+    if (h === "Tomorrow #1" || isReflHeader(h)) return v.trim().length > 0;
+    if (FIXED.includes(h)) return false;
+    return v.toUpperCase() === "TRUE";
+  });
+}
+function calcStreak(){
+  const map = dayMap();
+  let d = new Date(), s = 0;
+  if (!(map[fmt(d)] && map[fmt(d)].real)) d.setDate(d.getDate()-1);
+  while (map[fmt(d)] && map[fmt(d)].real){ s++; d.setDate(d.getDate()-1); }
+  return s;
+}
+
+/* ---------- dashboard ---------- */
+function renderDash(){
+  if (typeof gRenderNotes === "function") gRenderNotes();
+  if (typeof gRenderGoal === "function") gRenderGoal();
+  const map = dayMap();
+  const now = new Date();
+  const mKey = todayStr().slice(0,7);
+  const daysIn = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+  const dayN = now.getDate();
+  const target = targets[mKey] || 0;
+
+  $("#d-month").textContent = MONTHS[now.getMonth()] + " " + now.getFullYear();
+
+  let cum = 0, best = 0; const cumSeries = [];
+  for (let i=1; i<=dayN; i++){
+    const key = mKey + "-" + String(i).padStart(2,"0");
+    const e = map[key] ? map[key].earned : 0;
+    cum += e; if (e > best) best = e;
+    cumSeries.push(cum);
+  }
+  $("#d-earned").textContent = "₹" + fmtINR(cum);
+  $("#d-target").textContent = target ? "of ₹" + fmtINR(target) : "— set target below";
+  $("#d-pct").textContent = target ? Math.round(100*cum/target) + "%" : "";
+  $("#d-bar").style.width = target ? Math.min(100, 100*cum/target) + "%" : "0%";
+  $("#st-rem").textContent = target ? "₹" + fmtINR(Math.max(0, target - cum)) : "—";
+  $("#st-days").textContent = (daysIn - dayN) + "d";
+  $("#st-need").textContent = target ? "₹" + fmtINR(Math.max(0, target - cum) / Math.max(1, daysIn - dayN)) : "—";
+  $("#st-best").textContent = "₹" + fmtINR(best);
+  const chip = $("#d-chip");
+  if (target){
+    const paceNow = target * dayN / daysIn;
+    const diff = cum - paceNow;
+    chip.className = "chip " + (diff >= 0 ? "up" : "down");
+    chip.textContent = (diff >= 0 ? "▲ ahead ₹" : "▼ behind ₹") + fmtINR(Math.abs(diff));
+    $("#tgt-edit").style.display = "none";
+  } else {
+    chip.textContent = ""; chip.className = "";
+    $("#tgt-edit").style.display = "flex";
+  }
+
+  drawLine($("#cv-line"), cumSeries, target, daysIn);
+
+  const discVals = [], discDates = [];
+  for (let i=29; i>=0; i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const k = fmt(d);
+    discDates.push(k);
+    discVals.push(map[k] && habits.length ? map[k].checked / habits.length : 0);
+  }
+  const avg = discVals.reduce((a,b)=>a+b,0) / 30;
+  $("#d-disc").textContent = Math.round(avg*100) + "% avg";
+  drawBars($("#cv-disc"), discVals);
+  const heat = $("#heat"); heat.innerHTML = "";
+  discDates.forEach((k,i)=>{
+    const v = discVals[i];
+    const cell = document.createElement("i");
+    cell.className = "hm";
+    cell.style.display = "block";
+    const l = v <= 0 ? 0 : v <= .25 ? 1 : v <= .5 ? 2 : v <= .75 ? 3 : 4;
+    if (l) cell.setAttribute("data-l", String(l));
+    cell.title = k + " — " + Math.round(v*100) + "%";
+    heat.appendChild(cell);
+  });
+
+  const mAgg = {};
+  Object.keys(map).forEach(k=>{ const m = k.slice(0,7); mAgg[m] = (mAgg[m]||0) + map[k].earned; });
+  const mKeys = Object.keys(mAgg).sort();
+  drawMonths($("#cv-months"), mKeys, mKeys.map(k=>mAgg[k]));
+}
+
+function ctx2d(c, hCss){
+  const r = c.getBoundingClientRect();
+  const w = r.width, h = hCss || r.height;
+  const dpr = window.devicePixelRatio || 1;
+  c.width = w * dpr; c.height = h * dpr;
+  const x = c.getContext("2d");
+  x.setTransform(dpr,0,0,dpr,0,0);
+  x.clearRect(0,0,w,h);
+  return [x, w, h];
+}
+function drawLine(c, cum, target, daysIn){
+  const [x,w,h] = ctx2d(c);
+  const pad = {l:8, r:8, t:12, b:6};
+  const maxY = Math.max(target || 0, cum.length ? cum[cum.length-1] : 0, 1) * 1.08;
+  const X = i => pad.l + (w-pad.l-pad.r) * (i / Math.max(1, daysIn-1));
+  const Y = v => h-pad.b - (h-pad.t-pad.b) * (v/maxY);
+  if (target){
+    x.strokeStyle = "#ffe066"; x.setLineDash([5,5]); x.lineWidth = 1.5;
+    x.beginPath(); x.moveTo(X(0), Y(target/daysIn));
+    x.lineTo(X(daysIn-1), Y(target)); x.stroke(); x.setLineDash([]);
+  }
+  if (cum.length){
+    x.strokeStyle = "#86e88f"; x.lineWidth = 2.5; x.beginPath();
+    cum.forEach((v,i)=>{ i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(0), Y(v)); });
+    x.stroke();
+    const g = x.createLinearGradient(0, pad.t, 0, h);
+    g.addColorStop(0, "rgba(134,232,143,.25)"); g.addColorStop(1, "rgba(134,232,143,0)");
+    x.lineTo(X(cum.length-1), h-pad.b); x.lineTo(X(0), h-pad.b); x.closePath();
+    x.fillStyle = g; x.fill();
+    x.fillStyle = "#86e88f";
+    x.beginPath(); x.arc(X(cum.length-1), Y(cum[cum.length-1]), 3.5, 0, 7); x.fill();
+  }
+}
+function drawBars(c, vals){
+  const [x,w,h] = ctx2d(c, 100);
+  const n = vals.length, gap = 3;
+  const bw = (w - gap*(n-1)) / n;
+  vals.forEach((v,i)=>{
+    const bh = Math.max(2, (h-8) * v);
+    x.fillStyle = v > 0 ? "rgba(124,196,255," + (0.35 + 0.6*v) + ")" : "#171a22";
+    x.beginPath(); x.roundRect(i*(bw+gap), h-bh, bw, bh, 2); x.fill();
+  });
+}
+function drawMonths(c, keys, vals){
+  const [x,w,h] = ctx2d(c);
+  if (!keys.length) return;
+  const maxV = Math.max(...vals, 1);
+  const n = keys.length, gap = 14;
+  const bw = Math.min(56, (w - gap*(n+1)) / n);
+  const total = n*bw + (n-1)*gap;
+  const x0 = (w-total)/2;
+  keys.forEach((k,i)=>{
+    const v = vals[i];
+    const bh = Math.max(3, (h-40) * v/maxV);
+    const bx = x0 + i*(bw+gap);
+    const g = x.createLinearGradient(0, h-22-bh, 0, h-22);
+    g.addColorStop(0, "#ffe066"); g.addColorStop(1, "#ff9ec4");
+    x.fillStyle = g;
+    x.beginPath(); x.roundRect(bx, h-22-bh, bw, bh, 4); x.fill();
+    x.fillStyle = "#9a9aa8"; x.font = "11px -apple-system, sans-serif"; x.textAlign = "center";
+    x.fillText(MONTHS[parseInt(k.slice(5,7),10)-1], bx+bw/2, h-8);
+    x.fillStyle = "#f1f1f5"; x.font = "bold 11px -apple-system, sans-serif";
+    x.fillText("₹" + fmtINR(v), bx+bw/2, h-28-bh);
+  });
+}
+
+/* ---------- targets ---------- */
+async function saveTarget(){
+  if (!tokenValid()){ signIn(); return; }
+  const v = parseFloat($("#in-target").value);
+  if (!v || v <= 0){ toast("Enter the monthly target in ₹"); return; }
+  const mKey = todayStr().slice(0,7);
+  try{
+    const idx = targetRows.findIndex(r => r[0] === mKey);
+    if (idx >= 0){
+      await api(SBASE() + "/values/" + encodeURIComponent("Targets!A" + (idx+2)) + "?valueInputOption=USER_ENTERED",
+        { method: "PUT", body: JSON.stringify({ values: [[mKey, String(v)]] }) });
+      targetRows[idx] = [mKey, String(v)];
+    } else {
+      await api(SBASE() + "/values/" + encodeURIComponent("Targets!A1") + ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",
+        { method: "POST", body: JSON.stringify({ values: [[mKey, String(v)]] }) });
+      targetRows.push([mKey, String(v)]);
+    }
+    targets[mKey] = v;
+    toast("Target set: ₹" + fmtINR(v) + " ✓");
+    renderDash();
+  }catch(e){ toast(e.message); }
+}
+
+/* ---------- sheet theme ---------- */
+async function applyTheme(silent){
+  if (!tokenValid()){ if (!silent) signIn(); return; }
+  if (!headers.length){ if (!silent) toast("Wait for data to load first"); return; }
+  try{
+    const meta = await api(SBASE() + "?fields=sheets.properties");
+    const ids = {}; (meta.sheets || []).forEach(s => ids[s.properties.title] = s.properties.sheetId);
+    const logId = ids["Log"];
+    if (logId === undefined) throw new Error("No Log tab found");
+    const GREEN={red:.133,green:.773,blue:.369}, GREEND={red:.082,green:.502,blue:.239},
+      GREENBG={red:.902,green:.969,blue:.925}, GOLD={red:.961,green:.725,blue:.043},
+      GOLDBG={red:.996,green:.953,blue:.82}, GOLDD={red:.573,green:.412,blue:.039},
+      DARK={red:.075,green:.098,blue:.129}, WHITE={red:.91,green:.934,blue:.957},
+      GRAY={red:.72,green:.76,blue:.80}, AMBER={red:.706,green:.325,blue:.035},
+      RED={red:.863,green:.149,blue:.149};
+    const colRange = i => ({ sheetId: logId, startRowIndex: 1, endRowIndex: 1000, startColumnIndex: i, endColumnIndex: i+1 });
+    const req = [];
+    req.push({ updateSheetProperties: { properties: { sheetId: logId,
+      gridProperties: { frozenRowCount: 1, frozenColumnCount: 1 }, tabColor: GREEN },
+      fields: "gridProperties.frozenRowCount,gridProperties.frozenColumnCount,tabColor" } });
+    req.push({ repeatCell: { range: { sheetId: logId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: headers.length },
+      cell: { userEnteredFormat: { backgroundColor: DARK, textFormat: { foregroundColor: WHITE, bold: true }, horizontalAlignment: "CENTER" } },
+      fields: "userEnteredFormat(backgroundColor,textFormat,horizontalAlignment)" } });
+    const habitRanges = [];
+    headers.forEach((h,i)=>{
+      let w = 120;
+      if (h === "Date") w = 96; else if (h === "Day") w = 56;
+      else if (h === "Earned Today") w = 110; else if (h === "Energy") w = 90;
+      else if (h === "Tomorrow #1" || isReflHeader(h)) w = 240;
+      req.push({ updateDimensionProperties: { range: { sheetId: logId, dimension: "COLUMNS", startIndex: i, endIndex: i+1 },
+        properties: { pixelSize: w }, fields: "pixelSize" } });
+      if (!FIXED.includes(h) && !isReflHeader(h)) habitRanges.push(colRange(i));
+    });
+    if (habitRanges.length){
+      req.push({ addConditionalFormatRule: { index: 0, rule: { ranges: habitRanges,
+        booleanRule: { condition: { type: "CUSTOM_FORMULA", values: [{ userEnteredValue: "=INDIRECT(ADDRESS(ROW(),COLUMN()))=TRUE" }] },
+          format: { backgroundColor: GREENBG, textFormat: { foregroundColor: GREEND, bold: true } } } } } });
+      req.push({ addConditionalFormatRule: { index: 1, rule: { ranges: habitRanges,
+        booleanRule: { condition: { type: "CUSTOM_FORMULA", values: [{ userEnteredValue: "=INDIRECT(ADDRESS(ROW(),COLUMN()))=FALSE" }] },
+          format: { textFormat: { foregroundColor: GRAY } } } } } });
+    }
+    const ei = headers.indexOf("Earned Today");
+    if (ei >= 0) req.push({ addConditionalFormatRule: { index: 2, rule: { ranges: [colRange(ei)],
+      booleanRule: { condition: { type: "NUMBER_GREATER", values: [{ userEnteredValue: "0" }] },
+        format: { backgroundColor: GOLDBG, textFormat: { foregroundColor: GOLDD, bold: true } } } } } });
+    const eni = headers.indexOf("Energy");
+    if (eni >= 0){
+      [["High",GREEND],["Medium",AMBER],["Low",RED]].forEach((p,k)=>{
+        req.push({ addConditionalFormatRule: { index: 3+k, rule: { ranges: [colRange(eni)],
+          booleanRule: { condition: { type: "TEXT_EQ", values: [{ userEnteredValue: p[0] }] },
+            format: { textFormat: { foregroundColor: p[1], bold: true } } } } } });
+      });
+    }
+    if (ids["Targets"] !== undefined){
+      req.push({ updateSheetProperties: { properties: { sheetId: ids["Targets"], tabColor: GOLD }, fields: "tabColor" } });
+      req.push({ repeatCell: { range: { sheetId: ids["Targets"], startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 2 },
+        cell: { userEnteredFormat: { backgroundColor: DARK, textFormat: { foregroundColor: WHITE, bold: true } } },
+        fields: "userEnteredFormat(backgroundColor,textFormat)" } });
+    }
+    await api(SBASE() + ":batchUpdate", { method: "POST", body: JSON.stringify({ requests: req }) });
+    if (!silent){ toast("Sheet theme applied 🎨"); bump("theme"); }
+  }catch(e){ if (!silent) toast(e.message); }
+}
+
+/* ---------- usage learning ---------- */
+function bump(k){
+  usage[k] = (usage[k] || 0) + 1;
+  usageDirty = true;
+  try{ localStorage.setItem("rise.use-" + todayStr(), JSON.stringify(usage)); }catch(e){}
+  clearTimeout(usageTimer);
+  usageTimer = setTimeout(flushUsage, 5000);
+}
+async function flushUsage(){
+  if (!usageDirty || !tokenValid() || !cfg.sheetId) return;
+  try{
+    if (usageRows === null){
+      try{
+        const js = await api(SBASE() + "/values/" + encodeURIComponent("Usage!A1:Z400"));
+        const uv = js.values || [];
+        usageRows = uv.slice(1);
+        if (uv[0] && uv[0].length < USAGE_HEADERS.length)
+          await api(SBASE() + "/values/" + encodeURIComponent("Usage!A1") + "?valueInputOption=RAW",
+            { method: "PUT", body: JSON.stringify({ values: [USAGE_HEADERS] }) });
+      }catch(e){
+        if (String(e.message).includes("Unable to parse range")){
+          await api(SBASE() + ":batchUpdate", { method: "POST",
+            body: JSON.stringify({ requests: [{ addSheet: { properties: { title: "Usage" } } }] }) });
+          await api(SBASE() + "/values/" + encodeURIComponent("Usage!A1") + "?valueInputOption=RAW",
+            { method: "PUT", body: JSON.stringify({ values: [USAGE_HEADERS] }) });
+          usageRows = [];
+        } else throw e;
+      }
+      const i = usageRows.findIndex(r => (r[0]||"") === todayStr());
+      usageRowIndex = i >= 0 ? i + 2 : null;
+    }
+    const row = [todayStr()].concat(USE_KEYS.map(k => usage[k] || 0));
+    if (usageRowIndex){
+      await api(SBASE() + "/values/" + encodeURIComponent("Usage!A" + usageRowIndex) + "?valueInputOption=RAW",
+        { method: "PUT", body: JSON.stringify({ values: [row] }) });
+    } else {
+      const js = await api(SBASE() + "/values/" + encodeURIComponent("Usage!A1") + ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
+        { method: "POST", body: JSON.stringify({ values: [row] }) });
+      const m = js.updates && js.updates.updatedRange && js.updates.updatedRange.match(/![A-Z]+(\d+)/);
+      if (m) usageRowIndex = parseInt(m[1], 10);
+      usageRows.push(row);
+    }
+    usageDirty = false;
+  }catch(e){}
+}
+
+/* ---------- push actions ---------- */
+async function addToTasks(){
+  if (!tokenValid()){ signIn(); return; }
+  const title = (today.tmr1||"").trim();
+  if (!title){ toast("Type Tomorrow #1 first"); return; }
+  try{
+    const t = await api("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks",
+      { method:"POST", body: JSON.stringify({ title: "🎯 " + title, notes: "rise — Tomorrow #1", due: tomorrowStr() + "T00:00:00.000Z" }) });
+    gtasks.unshift(t); renderTasks();
+    toast("Added to Google Tasks for tomorrow ✓");
+    bump("tasksBtn");
+  }catch(e){ toast(e.message); }
+}
+async function blockDeepWork(){
+  if (!tokenValid()){ signIn(); return; }
+  const title = (today.tmr1||"").trim() || "#1 task";
+  try{
+    // never double-book: check tomorrow 06:00–09:00 first
+    const CAL = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+    const from = new Date(tomorrowStr() + "T06:00:00"), to = new Date(tomorrowStr() + "T09:00:00");
+    const ex = await api(CAL + "?singleEvents=true&timeMin=" + encodeURIComponent(from.toISOString()) + "&timeMax=" + encodeURIComponent(to.toISOString()));
+    const clash = (ex.items || []).filter(x => x.status !== "cancelled" && x.start && x.start.dateTime && x.transparency !== "transparent");
+    const dw = clash.find(x => ((x.extendedProperties || {}).private || {}).rise === "deep");   // only rise's own Deep Work block
+    if (dw){
+      await api(CAL + "/" + encodeURIComponent(dw.id), { method: "PATCH", body: JSON.stringify({ summary: "🎯 Deep Work — " + title }) });
+      toast("Tomorrow's 6–9 AM Deep Work block now says: " + title + " ✓"); bump("calBtn"); return;
+    }
+    if (clash.length){ toast("6–9 AM tomorrow already has “" + (clash[0].summary || "an event") + "” — not double-booking. Move it in Calendar first.", 4500); return; }
+    await api(CAL,
+      { method:"POST", body: JSON.stringify({
+        summary: "🎯 Deep Work — " + title,
+        description: "Booked from rise. Phone in another room.",
+        extendedProperties: { private: { rise: "deep" } },
+        start: { dateTime: tomorrowStr() + "T06:00:00", timeZone: "Asia/Kolkata" },
+        end:   { dateTime: tomorrowStr() + "T09:00:00", timeZone: "Asia/Kolkata" },
+        reminders: { useDefault: false, overrides: [{ method:"popup", minutes: 5 }] }
+      }) });
+    toast("Deep Work blocked tomorrow 6–9 AM ✓");
+    bump("calBtn");
+  }catch(e){ toast(e.message); }
+}
+
+/* ---------- settings + pin ---------- */
+function openSettings(){
+  $("#set-clientid").value = cfg.clientId || "";
+  $("#set-sheetid").value = cfg.sheetId || "";
+  $("#set-pin").value = "";
+  refreshPinStatus();
+  if (typeof gFillSettings === "function") gFillSettings();
+  const a1 = $("#set-study"); if (a1) a1.style.display = (typeof G !== "undefined" && G.loaded) ? "" : "none";
+  dlg.showModal();
+}
+function refreshPinStatus(){
+  const on = !!localStorage.getItem("rise.pin");
+  $("#pin-status").textContent = on ? "Currently ON" : "Currently OFF";
+  $("#pin-remove-row").style.display = on ? "flex" : "none";
+}
+function removePin(){
+  localStorage.removeItem("rise.pin");
+  sessionStorage.removeItem("rise.unlocked");
+  toast("PIN removed ✓");
+  refreshPinStatus();
+}
+async function saveSettings(){
+  const p = $("#set-pin").value.trim();
+  if (p){
+    if (p.toUpperCase() === "OFF"){ localStorage.removeItem("rise.pin"); toast("PIN removed"); }
+    else if (!/^\d{4,8}$/.test(p)){ toast("PIN must be 4–8 digits"); return; }
+    else { localStorage.setItem("rise.pin", await sha256(p)); sessionStorage.setItem("rise.unlocked","1"); }
+  }
+  cfg.clientId = cleanClientId($("#set-clientid").value);
+  cfg.sheetId = parseSheetId($("#set-sheetid").value);
+  localStorage.setItem("rise.cfg", JSON.stringify(cfg));
+  location.reload();
+}
+async function sha256(s){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("rise:" + s));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function unlock(){
+  const h = await sha256($("#in-pin").value.trim());
+  if (h === localStorage.getItem("rise.pin")){
+    sessionStorage.setItem("rise.unlocked", "1");
+    $("#in-pin").value = ""; $("#lock-err").textContent = "";
+    boot();
+  } else {
+    $("#lock-err").textContent = "Wrong PIN — try again";
+    $("#in-pin").value = "";
+  }
+}
+
+/* ---------- init ---------- */
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", ()=> navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+importCfgFromHash();
+window.addEventListener("resize", ()=>{
+  clearTimeout(window.__z1rz);
+  window.__z1rz = setTimeout(()=>{
+    if (curTab === "dash" && document.querySelector("#scr-app.active")) renderDash();
+    if (curTab === "gate" && document.querySelector("#scr-app.active") && typeof gateRender === "function") gateRender();
+  }, 250);
+});
+if (document.readyState !== "loading") boot(); else document.addEventListener("DOMContentLoaded", boot);
+</script>
+</body>
+</html>
